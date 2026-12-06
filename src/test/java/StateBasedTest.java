@@ -1,6 +1,6 @@
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-
 
 public class StateBasedTest {
 
@@ -16,7 +16,6 @@ public class StateBasedTest {
         );
     }
 
-
     @Test
     void testUnverifiedWithdraw() {
         Account account = new Account(100, "Unverified");
@@ -28,7 +27,6 @@ public class StateBasedTest {
                 () -> assertEquals(100, account.getBalance())
         );
     }
-
 
     @Test
     void testVerifiedDeposit() {
@@ -54,7 +52,6 @@ public class StateBasedTest {
         );
     }
 
-
     @Test
     void testSuspendedDeposit() {
         Account account = new Account(100, "Suspended");
@@ -66,7 +63,6 @@ public class StateBasedTest {
                 () -> assertEquals(100, account.getBalance())
         );
     }
-
 
     @Test
     void testSuspendedWithdraw() {
@@ -80,7 +76,6 @@ public class StateBasedTest {
         );
     }
 
-
     @Test
     void testClosedDeposit() {
         Account account = new Account(100, "Closed");
@@ -92,7 +87,6 @@ public class StateBasedTest {
                 () -> assertEquals(100, account.getBalance())
         );
     }
-
 
     @Test
     void testClosedWithdraw() {
@@ -107,99 +101,103 @@ public class StateBasedTest {
     }
 
     @Test
-    void testVerifyTransition() {
+    void testVerifyTransition() throws Exception {
         Account account = new Account(100, "Unverified");
 
         account.setStatus("Verified");
 
         boolean deposit = account.deposit(25);
+        double balanceAfterDeposit = account.getBalance();
+
         boolean withdraw = account.withdraw(25);
 
         assertAll(
+                () -> assertEquals("Verified", getAccountStatus(account)),
                 () -> assertTrue(deposit),
+                () -> assertEquals(125, balanceAfterDeposit),
                 () -> assertTrue(withdraw),
                 () -> assertEquals(100, account.getBalance())
         );
     }
 
     @Test
-    void testViolationTransition() {
-        Account account = new Account(100, "Verified");
+    void testViolationTransition() throws Exception {
+        Account account = new Account(100, "Unverified");
 
         account.setStatus("Suspended");
 
         boolean deposit = account.deposit(25);
+        double balanceAfterDeposit = account.getBalance();
+
         boolean withdraw = account.withdraw(25);
 
         assertAll(
+                () -> assertEquals("Suspended", getAccountStatus(account)),
                 () -> assertFalse(deposit),
+                () -> assertEquals(100, balanceAfterDeposit),
                 () -> assertFalse(withdraw),
                 () -> assertEquals(100, account.getBalance())
         );
     }
 
     @Test
-    void testAppealTransition() {
+    void testAppealFromSuspended() throws Exception {
         Account account = new Account(100, "Suspended");
 
         account.setStatus("Verified");
 
         boolean deposit = account.deposit(25);
+        double balanceAfterDeposit = account.getBalance();
+
         boolean withdraw = account.withdraw(25);
 
         assertAll(
+                () -> assertEquals("Verified", getAccountStatus(account)),
                 () -> assertTrue(deposit),
+                () -> assertEquals(125, balanceAfterDeposit),
                 () -> assertTrue(withdraw),
                 () -> assertEquals(100, account.getBalance())
         );
     }
 
     @Test
-    void testAdminActionTransition() {
+    void testAdminActionTransition() throws Exception {
         Account account = new Account(100, "Suspended");
 
         account.setStatus("Closed");
 
         boolean deposit = account.deposit(25);
+        double balanceAfterDeposit = account.getBalance();
+
         boolean withdraw = account.withdraw(25);
 
         assertAll(
+                () -> assertEquals("Closed", getAccountStatus(account)),
                 () -> assertFalse(deposit),
+                () -> assertEquals(100, balanceAfterDeposit),
                 () -> assertFalse(withdraw),
                 () -> assertEquals(100, account.getBalance())
         );
     }
 
     @Test
-    void testClosedAccountReactivation() {
+    void testAppealFromClosed() throws Exception {
         Account account = new Account(100, "Closed");
-
-        account.setStatus("Verified");
-
-        boolean result = account.deposit(25);
-
-        assertAll(
-                () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
-        );
-    }
-
-    private String getAccountStatus(Account account) throws Exception {
-        java.lang.reflect.Field field =
-                Account.class.getDeclaredField("status");
-
-        field.setAccessible(true);
-
-        return (String) field.get(account);
-    }
-
-    @Test
-    void testUnverifiedToSuspended() throws Exception {
-        Account account = new Account(100, "Unverified");
 
         account.setStatus("Suspended");
 
-        assertEquals("Unverified", getAccountStatus(account));
+        boolean deposit = account.deposit(25);
+        double balanceAfterDeposit = account.getBalance();
+
+        boolean withdraw = account.withdraw(25);
+
+        assertAll(
+                () -> assertEquals("Suspended", getAccountStatus(account)),
+                () -> assertFalse(deposit),
+                () -> assertEquals(100, balanceAfterDeposit),
+                () -> assertFalse(withdraw),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
@@ -212,30 +210,21 @@ public class StateBasedTest {
     }
 
     @Test
+    void testVerifiedToSuspended() throws Exception {
+        Account account = new Account(100, "Verified");
+
+        account.setStatus("Suspended");
+
+        assertEquals("Verified", getAccountStatus(account));
+    }
+
+    @Test
     void testVerifiedToClosed() throws Exception {
         Account account = new Account(100, "Verified");
 
         account.setStatus("Closed");
 
         assertEquals("Verified", getAccountStatus(account));
-    }
-
-    @Test
-    void testClosedToSuspended() throws Exception {
-        Account account = new Account(100, "Closed");
-
-        account.setStatus("Suspended");
-
-        assertEquals("Closed", getAccountStatus(account));
-    }
-
-    @Test
-    void testClosedToUnverified() throws Exception {
-        Account account = new Account(100, "Closed");
-
-        account.setStatus("Unverified");
-
-        assertEquals("Closed", getAccountStatus(account));
     }
 
     @Test
@@ -254,5 +243,32 @@ public class StateBasedTest {
         account.setStatus("Unverified");
 
         assertEquals("Suspended", getAccountStatus(account));
+    }
+
+    @Test
+    void testClosedToUnverified() throws Exception {
+        Account account = new Account(100, "Closed");
+
+        account.setStatus("Unverified");
+
+        assertEquals("Closed", getAccountStatus(account));
+    }
+
+    @Test
+    void testClosedToVerified() throws Exception {
+        Account account = new Account(100, "Closed");
+
+        account.setStatus("Verified");
+
+        assertEquals("Closed", getAccountStatus(account));
+    }
+
+    private String getAccountStatus(Account account) throws Exception {
+        java.lang.reflect.Field field =
+                Account.class.getDeclaredField("status");
+
+        field.setAccessible(true);
+
+        return (String) field.get(account);
     }
 }
