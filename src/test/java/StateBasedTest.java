@@ -6,269 +6,529 @@ public class StateBasedTest {
 
     @Test
     void testUnverifiedDeposit() {
-        Account account = new Account(100, "Unverified");
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
         boolean result = account.deposit(25);
 
         assertAll(
                 () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
-        );
-    }
-
-    @Test
-    void testUnverifiedWithdraw() {
-        Account account = new Account(100, "Unverified");
-
-        boolean result = account.withdraw(25);
-
-        assertAll(
-                () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Unverified", account.getStatus())
         );
     }
 
     @Test
     void testVerifiedDeposit() {
-        Account account = new Account(100, "Verified");
+        Account account = new Account("ACC-1001", 100, "Verified");
 
         boolean result = account.deposit(25);
 
         assertAll(
                 () -> assertTrue(result),
-                () -> assertEquals(125, account.getBalance())
-        );
-    }
-
-    @Test
-    void testVerifiedWithdraw() {
-        Account account = new Account(100, "Verified");
-
-        boolean result = account.withdraw(25);
-
-        assertAll(
-                () -> assertTrue(result),
-                () -> assertEquals(75, account.getBalance())
+                () -> assertEquals(125, account.getBalance()),
+                () -> assertEquals("Verified", account.getStatus())
         );
     }
 
     @Test
     void testSuspendedDeposit() {
-        Account account = new Account(100, "Suspended");
+        Account account = new Account("ACC-1001", 100, "Suspended");
 
         boolean result = account.deposit(25);
 
         assertAll(
                 () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
-        );
-    }
-
-    @Test
-    void testSuspendedWithdraw() {
-        Account account = new Account(100, "Suspended");
-
-        boolean result = account.withdraw(25);
-
-        assertAll(
-                () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Suspended", account.getStatus())
         );
     }
 
     @Test
     void testClosedDeposit() {
-        Account account = new Account(100, "Closed");
+        Account account = new Account("ACC-1001", 100, "Closed");
 
         boolean result = account.deposit(25);
 
         assertAll(
                 () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Closed", account.getStatus())
         );
     }
 
     @Test
-    void testClosedWithdraw() {
-        Account account = new Account(100, "Closed");
+    void testZeroDeposit() {
+        Account account = new Account("ACC-1001", 100, "Verified");
+
+        boolean result = account.deposit(0);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Verified", account.getStatus())
+        );
+    }
+
+    @Test
+    void testUnverifiedWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
         boolean result = account.withdraw(25);
 
         assertAll(
                 () -> assertFalse(result),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Unverified", account.getStatus())
         );
     }
 
     @Test
-    void testVerifyTransition() throws Exception {
-        Account account = new Account(100, "Unverified");
+    void testVerifiedWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Verified");
 
-        account.setStatus("Verified");
-
-        boolean deposit = account.deposit(25);
-        double balanceAfterDeposit = account.getBalance();
-
-        boolean withdraw = account.withdraw(25);
+        boolean result = account.withdraw(25);
 
         assertAll(
-                () -> assertEquals("Verified", getAccountStatus(account)),
-                () -> assertTrue(deposit),
-                () -> assertEquals(125, balanceAfterDeposit),
-                () -> assertTrue(withdraw),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertTrue(result),
+                () -> assertEquals(75, account.getBalance()),
+                () -> assertEquals("Verified", account.getStatus())
         );
     }
 
     @Test
-    void testViolationTransition() throws Exception {
-        Account account = new Account(100, "Unverified");
+    void testSuspendedWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
 
-        account.setStatus("Suspended");
-
-        boolean deposit = account.deposit(25);
-        double balanceAfterDeposit = account.getBalance();
-
-        boolean withdraw = account.withdraw(25);
+        boolean result = account.withdraw(25);
 
         assertAll(
-                () -> assertEquals("Suspended", getAccountStatus(account)),
-                () -> assertFalse(deposit),
-                () -> assertEquals(100, balanceAfterDeposit),
-                () -> assertFalse(withdraw),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertFalse(result),
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Suspended", account.getStatus())
         );
     }
 
     @Test
-    void testAppealFromSuspended() throws Exception {
-        Account account = new Account(100, "Suspended");
+    void testClosedWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Closed");
 
-        account.setStatus("Verified");
-
-        boolean deposit = account.deposit(25);
-        double balanceAfterDeposit = account.getBalance();
-
-        boolean withdraw = account.withdraw(25);
+        boolean result = account.withdraw(25);
 
         assertAll(
-                () -> assertEquals("Verified", getAccountStatus(account)),
-                () -> assertTrue(deposit),
-                () -> assertEquals(125, balanceAfterDeposit),
-                () -> assertTrue(withdraw),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertFalse(result),
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Closed", account.getStatus())
         );
     }
 
     @Test
-    void testAdminActionTransition() throws Exception {
-        Account account = new Account(100, "Suspended");
+    void testZeroWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Verified");
 
-        account.setStatus("Closed");
-
-        boolean deposit = account.deposit(25);
-        double balanceAfterDeposit = account.getBalance();
-
-        boolean withdraw = account.withdraw(25);
+        boolean result = account.withdraw(0);
 
         assertAll(
-                () -> assertEquals("Closed", getAccountStatus(account)),
-                () -> assertFalse(deposit),
-                () -> assertEquals(100, balanceAfterDeposit),
-                () -> assertFalse(withdraw),
-                () -> assertEquals(100, account.getBalance())
+                () -> assertFalse(result),
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Verified", account.getStatus())
         );
     }
 
     @Test
-    void testAppealFromClosed() throws Exception {
-        Account account = new Account(100, "Closed");
+    void testInsufficientBalanceWithdraw() {
+        Account account = new Account("ACC-1001", 100, "Verified");
 
-        account.setStatus("Suspended");
-
-        boolean deposit = account.deposit(25);
-        double balanceAfterDeposit = account.getBalance();
-
-        boolean withdraw = account.withdraw(25);
+        boolean result = account.withdraw(125);
 
         assertAll(
-                () -> assertEquals("Suspended", getAccountStatus(account)),
-                () -> assertFalse(deposit),
-                () -> assertEquals(100, balanceAfterDeposit),
-                () -> assertFalse(withdraw),
+                () -> assertFalse(result),
+                () -> assertEquals(100, account.getBalance()),
+                () -> assertEquals("Verified", account.getStatus())
+        );
+    }
+
+    @Test
+    void testUnverifiedTransfer() {
+        Account source = new Account("ACC-1001", 100, "Unverified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 25, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Unverified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testVerifiedTransfer() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 25, 1000);
+
+        assertAll(
+                () -> assertTrue(result),
+                () -> assertEquals(75, source.getBalance()),
+                () -> assertEquals(125, target.getBalance()),
+                () -> assertEquals("Verified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testSuspendedTransfer() {
+        Account source = new Account("ACC-1001", 100, "Suspended");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 25, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Suspended", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testClosedTransfer() {
+        Account source = new Account("ACC-1001", 100, "Closed");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 25, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Closed", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testZeroTransfer() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 0, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Verified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testInsufficientBalanceTransfer() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 125, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(100, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Verified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testTransferLimit() {
+        Account source = new Account("ACC-1001", 2000, "Verified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        boolean result = source.transfer(target, 1001, 1000);
+
+        assertAll(
+                () -> assertFalse(result),
+                () -> assertEquals(2000, source.getBalance()),
+                () -> assertEquals(100, target.getBalance()),
+                () -> assertEquals("Verified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testDailyTransferLimit() {
+        Account source = new Account("ACC-1001", 1900, "Verified");
+        Account target = new Account("ACC-1002", 100, "Verified");
+
+        AccountService service = new AccountService();
+
+        service.addAccount(source);
+        service.addAccount(target);
+
+        ClientController controller = new ClientController(service);
+
+        String firstTransfer =
+                controller.handleTransfer("ACC-1001", "ACC-1002", 900);
+
+        assertAll(
+                () -> assertEquals("Transfer successful", firstTransfer),
+                () -> assertEquals(1000, source.getBalance()),
+                () -> assertEquals(1000, target.getBalance())
+        );
+
+        String secondTransfer =
+                controller.handleTransfer("ACC-1001", "ACC-1002", 200);
+
+        assertAll(
+                () -> assertTrue(secondTransfer.startsWith("Transfer failed")),
+                () -> assertEquals(1000, source.getBalance()),
+                () -> assertEquals(1000, target.getBalance()),
+                () -> assertEquals("Verified", source.getStatus()),
+                () -> assertEquals("Verified", target.getStatus())
+        );
+    }
+
+    @Test
+    void testAdminVerify() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
+
+        account.updateStatus("Verify");
+
+        assertAll(
+                () -> assertEquals("Verified", account.getStatus()),
                 () -> assertEquals(100, account.getBalance())
         );
     }
 
     @Test
-    void testUnverifiedToClosed() throws Exception {
-        Account account = new Account(100, "Unverified");
+    void testAdminReject() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
-        account.setStatus("Closed");
+        account.updateStatus("AdminReject");
 
-        assertEquals("Unverified", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testVerifiedToSuspended() throws Exception {
-        Account account = new Account(100, "Verified");
+    void testViolation() {
+        Account account = new Account("ACC-1001", 100, "Verified");
 
-        account.setStatus("Suspended");
+        account.updateStatus("Violation");
 
-        assertEquals("Verified", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Suspended", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testVerifiedToClosed() throws Exception {
-        Account account = new Account(100, "Verified");
+    void testVerifiedAdminClose() {
+        Account account = new Account("ACC-1001", 100, "Verified");
 
-        account.setStatus("Closed");
+        account.updateStatus("AdminAction");
 
-        assertEquals("Verified", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testVerifiedToUnverified() throws Exception {
-        Account account = new Account(100, "Verified");
+    void testAppeal() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
 
-        account.setStatus("Unverified");
+        account.updateStatus("Appeal");
 
-        assertEquals("Verified", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Verified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testSuspendedToUnverified() throws Exception {
-        Account account = new Account(100, "Suspended");
+    void testSuspendedAdminClose() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
 
-        account.setStatus("Unverified");
+        account.updateStatus("AdminAction");
 
-        assertEquals("Suspended", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testClosedToUnverified() throws Exception {
-        Account account = new Account(100, "Closed");
+    void testUnverifiedViolation() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
-        account.setStatus("Unverified");
+        account.updateStatus("Violation");
 
-        assertEquals("Closed", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Unverified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
     @Test
-    void testClosedToVerified() throws Exception {
-        Account account = new Account(100, "Closed");
+    void testUnverifiedAppeal() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
-        account.setStatus("Verified");
+        account.updateStatus("Appeal");
 
-        assertEquals("Closed", getAccountStatus(account));
+        assertAll(
+                () -> assertEquals("Unverified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 
-    private String getAccountStatus(Account account) throws Exception {
-        java.lang.reflect.Field field =
-                Account.class.getDeclaredField("status");
+    @Test
+    void testUnverifiedAdminClose() {
+        Account account = new Account("ACC-1001", 100, "Unverified");
 
-        field.setAccessible(true);
+        account.updateStatus("AdminAction");
 
-        return (String) field.get(account);
+        assertAll(
+                () -> assertEquals("Unverified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testVerifiedAdminVerify() {
+        Account account = new Account("ACC-1001", 100, "Verified");
+
+        account.updateStatus("Verify");
+
+        assertAll(
+                () -> assertEquals("Verified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testVerifiedAdminReject() {
+        Account account = new Account("ACC-1001", 100, "Verified");
+
+        account.updateStatus("AdminReject");
+
+        assertAll(
+                () -> assertEquals("Verified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testVerifiedAppeal() {
+        Account account = new Account("ACC-1001", 100, "Verified");
+
+        account.updateStatus("Appeal");
+
+        assertAll(
+                () -> assertEquals("Verified", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testSuspendedAdminVerify() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
+
+        account.updateStatus("Verify");
+
+        assertAll(
+                () -> assertEquals("Suspended", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testSuspendedAdminReject() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
+
+        account.updateStatus("AdminReject");
+
+        assertAll(
+                () -> assertEquals("Suspended", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testSuspendedViolation() {
+        Account account = new Account("ACC-1001", 100, "Suspended");
+
+        account.updateStatus("Violation");
+
+        assertAll(
+                () -> assertEquals("Suspended", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testClosedAdminVerify() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.updateStatus("Verify");
+
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testClosedAdminReject() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.updateStatus("AdminReject");
+
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testClosedViolation() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.updateStatus("Violation");
+
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testClosedAppeal() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.updateStatus("Appeal");
+
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
+    }
+
+    @Test
+    void testClosedAdminClose() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.updateStatus("AdminAction");
+
+        assertAll(
+                () -> assertEquals("Closed", account.getStatus()),
+                () -> assertEquals(100, account.getBalance())
+        );
     }
 }
