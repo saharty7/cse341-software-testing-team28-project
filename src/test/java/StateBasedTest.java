@@ -531,4 +531,69 @@ public class StateBasedTest {
                 () -> assertEquals(100, account.getBalance())
         );
     }
+
+    @Test
+    void testTransferToUnverified() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Unverified");
+
+        assertFalse(source.transfer(target, 25, 1000));
+        assertEquals(100, source.getBalance());
+        assertEquals(100, target.getBalance());
+    }
+
+    @Test
+    void testTransferToSuspended() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Suspended");
+
+        assertFalse(source.transfer(target, 25, 1000));
+        assertEquals(100, source.getBalance());
+        assertEquals(100, target.getBalance());
+    }
+
+    @Test
+    void testTransferToClosed() {
+        Account source = new Account("ACC-1001", 100, "Verified");
+        Account target = new Account("ACC-1002", 100, "Closed");
+
+        assertFalse(source.transfer(target, 25, 1000));
+        assertEquals(100, source.getBalance());
+        assertEquals(100, target.getBalance());
+    }
+
+    @Test
+    void testClosedSetStatus() {
+        Account account = new Account("ACC-1001", 100, "Closed");
+
+        account.setStatus("Verified");
+
+        assertEquals("Closed", account.getStatus());
+    }
+
+    @Test
+    void testWithdrawalAfterTransitions() {
+        Account account = new Account("ACC-1001", 100, "Verified");
+
+        assertTrue(account.withdraw(25));
+        assertEquals(75, account.getBalance());
+
+        account.updateStatus("Violation");
+
+        assertEquals("Suspended", account.getStatus());
+        assertFalse(account.withdraw(25));
+        assertEquals(75, account.getBalance());
+
+        account.updateStatus("Appeal");
+
+        assertEquals("Verified", account.getStatus());
+        assertTrue(account.withdraw(25));
+        assertEquals(50, account.getBalance());
+
+        account.updateStatus("AdminAction");
+
+        assertEquals("Closed", account.getStatus());
+        assertFalse(account.withdraw(25));
+        assertEquals(50, account.getBalance());
+    }
 }
