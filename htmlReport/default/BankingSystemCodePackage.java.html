@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankingSystemCodePackage.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CreditScoreCheckerTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">BankingSystemCodePackage.java</span></div><h1>BankingSystemCodePackage.java</h1><pre class="source lang-java linenums">import java.util.ArrayList;
+import java.util.List;
+
+class Account {
+
+    private String accountNumber;
+    private double balance;
+    private String status;
+
+<span class="nc" id="L10">    public Account(String accountNumber, double initialBalance, String initialStatus) {</span>
+<span class="nc" id="L11">        this.accountNumber = accountNumber;</span>
+<span class="nc" id="L12">        this.balance = initialBalance;</span>
+<span class="nc" id="L13">        this.status = initialStatus;</span>
+<span class="nc" id="L14">    }</span>
+
+    public boolean deposit(double amount) {
+<span class="nc bnc" id="L17" title="All 4 branches missed.">        if (status.equals(&quot;Closed&quot;) || amount &lt;= 0) {</span>
+<span class="nc" id="L18">            return false;</span>
+        }
+<span class="nc" id="L20">        balance += amount;</span>
+<span class="nc" id="L21">        return true;</span>
+    }
+
+    public boolean withdraw(double amount) {
+<span class="nc bnc" id="L25" title="All 6 branches missed.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Suspended&quot;) || amount &lt;= 0) {</span>
+<span class="nc" id="L26">            return false;</span>
+        }
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (amount &gt; balance) {</span>
+<span class="nc" id="L29">            return false;</span>
+        }
+<span class="nc" id="L31">        balance -= amount;</span>
+<span class="nc" id="L32">        return true;</span>
+    }
+
+    public boolean transfer(Account targetAccount, double amount, double transferLimit) {
+<span class="nc bnc" id="L36" title="All 4 branches missed.">        if (status.equals(&quot;Closed&quot;) || status.equals(&quot;Suspended&quot;)) {</span>
+<span class="nc" id="L37">            return false;</span>
+        }
+<span class="nc bnc" id="L39" title="All 6 branches missed.">        if (amount &lt;= 0 || amount &gt; transferLimit || amount &gt; balance) {</span>
+<span class="nc" id="L40">            return false;</span>
+        }
+<span class="nc bnc" id="L42" title="All 4 branches missed.">        if (targetAccount == null || targetAccount.getStatus().equals(&quot;Closed&quot;)) {</span>
+<span class="nc" id="L43">            return false;</span>
+        }
+
+<span class="nc" id="L46">        this.balance -= amount;</span>
+<span class="nc" id="L47">        targetAccount.deposit(amount);</span>
+<span class="nc" id="L48">        return true;</span>
+    }
+
+    public void updateStatus(String trigger) {
+<span class="nc bnc" id="L52" title="All 5 branches missed.">        switch (trigger) {</span>
+            case &quot;Verify&quot;:
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                if (this.status.equals(&quot;Unverified&quot;)) this.status = &quot;Verified&quot;;</span>
+                break;
+
+            case &quot;Violation&quot;:
+<span class="nc bnc" id="L58" title="All 2 branches missed.">                if (this.status.equals(&quot;Verified&quot;)) this.status = &quot;Suspended&quot;;</span>
+                break;
+
+            case &quot;AdminAction&quot;:
+<span class="nc" id="L62">                this.status = &quot;Closed&quot;;</span>
+<span class="nc" id="L63">                break;</span>
+
+            case &quot;Appeal&quot;:
+<span class="nc bnc" id="L66" title="All 2 branches missed.">                if (this.status.equals(&quot;Suspended&quot;)) this.status = &quot;Verified&quot;;</span>
+                break;
+
+            default:
+                break;
+        }
+<span class="nc" id="L72">    }</span>
+
+    public double getBalance() {
+<span class="nc" id="L75">        return balance;</span>
+    }
+
+    public String getStatus() {
+<span class="nc" id="L79">        return status;</span>
+    }
+
+    public void setStatus(String status) {
+<span class="nc" id="L83">        this.status = status;</span>
+<span class="nc" id="L84">    }</span>
+
+    public String getAccountNumber() {
+<span class="nc" id="L87">        return accountNumber;</span>
+    }
+}
+
+<span class="nc" id="L91">class AccountService {</span>
+
+<span class="nc" id="L93">    private List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();</span>
+
+    public void addAccount(Account account) {
+<span class="nc" id="L96">        accounts.add(account);</span>
+<span class="nc" id="L97">    }</span>
+
+    public Account findAccount(String accountNumber) {
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        for (Account acc : accounts) {</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            if (acc.getAccountNumber().equals(accountNumber)) {</span>
+<span class="nc" id="L102">                return acc;</span>
+            }
+<span class="nc" id="L104">        }</span>
+<span class="nc" id="L105">        return null;</span>
+    }
+
+    public boolean processDeposit(String accountNumber, double amount) {
+<span class="nc" id="L109">        Account acc = findAccount(accountNumber);</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        if (acc == null) return false;</span>
+<span class="nc" id="L111">        return acc.deposit(amount);</span>
+    }
+
+    public boolean processWithdrawal(String accountNumber, double amount) {
+<span class="nc" id="L115">        Account acc = findAccount(accountNumber);</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        if (acc == null) return false;</span>
+<span class="nc" id="L117">        return acc.withdraw(amount);</span>
+    }
+}
+
+class ClientController {
+
+    private AccountService accountService;
+<span class="nc" id="L124">    private double dailyTransferLimit = 1000.0;</span>
+
+<span class="nc" id="L126">    public ClientController(AccountService accountService) {</span>
+<span class="nc" id="L127">        this.accountService = accountService;</span>
+<span class="nc" id="L128">    }</span>
+
+    public String handleDeposit(String accountNumber, double amount) {
+<span class="nc" id="L131">        boolean success = accountService.processDeposit(accountNumber, amount);</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (success) {</span>
+<span class="nc" id="L133">            return &quot;Deposit successful&quot;;</span>
+        } else {
+<span class="nc" id="L135">            return &quot;Deposit failed: Invalid amount or account closed&quot;;</span>
+        }
+    }
+
+    public String handleWithdrawal(String accountNumber, double amount) {
+<span class="nc" id="L140">        boolean success = accountService.processWithdrawal(accountNumber, amount);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        if (success) {</span>
+<span class="nc" id="L142">            return &quot;Withdrawal successful&quot;;</span>
+        } else {
+<span class="nc" id="L144">            return &quot;Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount&quot;;</span>
+        }
+    }
+
+    public String handleTransfer(String sourceAccNo, String targetAccNo, double amount) {
+<span class="nc" id="L149">        Account source = accountService.findAccount(sourceAccNo);</span>
+<span class="nc" id="L150">        Account target = accountService.findAccount(targetAccNo);</span>
+
+<span class="nc bnc" id="L152" title="All 4 branches missed.">        if (source == null || target == null) {</span>
+<span class="nc" id="L153">            return &quot;Transfer failed: Account not found&quot;;</span>
+        }
+
+<span class="nc" id="L156">        boolean success = source.transfer(target, amount, dailyTransferLimit);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (success) {</span>
+<span class="nc" id="L158">            return &quot;Transfer successful&quot;;</span>
+        } else {
+<span class="nc" id="L160">            return &quot;Transfer failed: Check status, balance, or transfer limit ($&quot; + dailyTransferLimit + &quot;)&quot;;</span>
+        }
+    }
+}
+
+<span class="nc" id="L165">class TransactionProcessor {</span>
+
+    public static boolean validateTransactionMetrics(double amount, double balance, String status, int creditScore) {
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (status.equals(&quot;Closed&quot;)) {</span>
+<span class="nc" id="L169">            return false;</span>
+        }
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if (amount &lt;= 0) {</span>
+<span class="nc" id="L172">            return false;</span>
+        }
+<span class="nc bnc" id="L174" title="All 4 branches missed.">        if (status.equals(&quot;Suspended&quot;) &amp;&amp; amount &gt; 100.0) {</span>
+<span class="nc" id="L175">            return false;</span>
+        }
+<span class="nc bnc" id="L177" title="All 4 branches missed.">        if (creditScore &lt; 600 &amp;&amp; amount &gt; 500.0) {</span>
+<span class="nc" id="L178">            return false;</span>
+        }
+<span class="nc" id="L180">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

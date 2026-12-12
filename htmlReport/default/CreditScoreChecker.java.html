@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreditScoreChecker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CreditScoreCheckerTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">CreditScoreChecker.java</span></div><h1>CreditScoreChecker.java</h1><pre class="source lang-java linenums"><span class="fc" id="L1">public class CreditScoreChecker {</span>
+    private static final int MIN_CREDIT_SCORE = 300;
+    private static final int MAX_CREDIT_SCORE = 850;
+    private static final int HIGH_VALUE_SCORE_THRESHOLD = 600;
+    private static final double HIGH_VALUE_AMOUNT_THRESHOLD = 500.0;
+
+<span class="fc" id="L7">    private String lastMessage = &quot;&quot;;</span>
+
+    public boolean checkCreditScore(int creditScore, double amount, String accountStatus) {
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        if (!&quot;Verified&quot;.equals(accountStatus)) {</span>
+<span class="fc" id="L11">            lastMessage = &quot;Transaction denied: Account is not Verified.&quot;;</span>
+<span class="fc" id="L12">            return false;</span>
+        }
+<span class="fc bfc" id="L14" title="All 4 branches covered.">        if (creditScore &lt; MIN_CREDIT_SCORE || creditScore &gt; MAX_CREDIT_SCORE) {</span>
+<span class="fc" id="L15">            throw new IllegalArgumentException(&quot;Invalid credit score. Score must be between 300 and 850.&quot;);</span>
+        }
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (amount &lt;= 0) {</span>
+<span class="fc" id="L18">            lastMessage = &quot;Transaction denied: Amount must be greater than zero.&quot;;</span>
+<span class="fc" id="L19">            return false;</span>
+        }
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (amount &gt; HIGH_VALUE_AMOUNT_THRESHOLD &amp;&amp; creditScore &lt; HIGH_VALUE_SCORE_THRESHOLD) {</span>
+<span class="fc" id="L22">            lastMessage = &quot;Transaction denied: Credit score below 600 threshold for high-value requests.&quot;;</span>
+<span class="fc" id="L23">            return false;</span>
+        }
+
+<span class="fc" id="L26">        lastMessage = &quot;Transaction approved.&quot;;</span>
+<span class="fc" id="L27">        return true;</span>
+    }
+
+    public String getLastMessage() {
+<span class="fc" id="L31">        return lastMessage;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

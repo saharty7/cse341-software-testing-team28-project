@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IntegrationSpecTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CreditScoreCheckerTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">IntegrationSpecTest.java</span></div><h1>IntegrationSpecTest.java</h1><pre class="source lang-java linenums">import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+// Tests that expect what the SPEC says. They FAIL on the current code = bugs to report.
+<span class="nc" id="L7">class IntegrationSpecTest {</span>
+
+    private AccountService service;
+    private ClientController controller;
+
+    @BeforeEach
+    void setUp() {
+<span class="nc" id="L14">        service = new AccountService();</span>
+<span class="nc" id="L15">        service.addAccount(new Account(&quot;ACC-1001&quot;, 2000, &quot;Verified&quot;));</span>
+<span class="nc" id="L16">        service.addAccount(new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;));</span>
+<span class="nc" id="L17">        service.addAccount(new Account(&quot;ACC-2001&quot;, 100, &quot;Unverified&quot;));</span>
+<span class="nc" id="L18">        controller = new ClientController(service);</span>
+<span class="nc" id="L19">    }</span>
+
+    // BUG: message prints &quot;$1000.0&quot; instead of &quot;$1,000.00&quot;
+    @Test
+    void transferLimitMessageMatchesSpec() {
+<span class="nc" id="L24">        assertEquals(&quot;Transfer failed: Check status, balance, or transfer limit ($1,000.00)&quot;,</span>
+<span class="nc" id="L25">                controller.handleTransfer(&quot;ACC-1001&quot;, &quot;ACC-1002&quot;, 1001));</span>
+<span class="nc" id="L26">    }</span>
+
+    // BUG: Unverified accounts must not be able to deposit
+    @Test
+    void unverifiedDepositRejected() {
+<span class="nc" id="L31">        assertEquals(&quot;Deposit failed: Invalid amount or account closed&quot;,</span>
+<span class="nc" id="L32">                controller.handleDeposit(&quot;ACC-2001&quot;, 25));</span>
+<span class="nc" id="L33">        assertEquals(100, service.findAccount(&quot;ACC-2001&quot;).getBalance());</span>
+<span class="nc" id="L34">    }</span>
+
+    // BUG: the limit is per day, so a second transfer must be rejected once the total passes 1000
+    @Test
+    void dailyLimitAcrossTransfers() {
+<span class="nc" id="L39">        assertEquals(&quot;Transfer successful&quot;, controller.handleTransfer(&quot;ACC-1001&quot;, &quot;ACC-1002&quot;, 900));</span>
+<span class="nc" id="L40">        assertTrue(controller.handleTransfer(&quot;ACC-1001&quot;, &quot;ACC-1002&quot;, 200).startsWith(&quot;Transfer failed&quot;));</span>
+<span class="nc" id="L41">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
