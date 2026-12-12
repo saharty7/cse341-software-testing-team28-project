@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StateBasedTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">CreditScoreCheckerTest Coverage Results</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">StateBasedTest.java</span></div><h1>StateBasedTest.java</h1><pre class="source lang-java linenums">
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+<span class="nc" id="L5">public class StateBasedTest {</span>
+
+    @Test
+    void testUnverifiedDeposit() {
+<span class="nc" id="L9">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L11">        boolean result = account.deposit(25);</span>
+
+<span class="nc" id="L13">        assertAll(</span>
+<span class="nc" id="L14">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L15">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L16">                () -&gt; assertEquals(&quot;Unverified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L18">    }</span>
+
+    @Test
+    void testVerifiedDeposit() {
+<span class="nc" id="L22">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L24">        boolean result = account.deposit(25);</span>
+
+<span class="nc" id="L26">        assertAll(</span>
+<span class="nc" id="L27">                () -&gt; assertTrue(result),</span>
+<span class="nc" id="L28">                () -&gt; assertEquals(125, account.getBalance()),</span>
+<span class="nc" id="L29">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L31">    }</span>
+
+    @Test
+    void testSuspendedDeposit() {
+<span class="nc" id="L35">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L37">        boolean result = account.deposit(25);</span>
+
+<span class="nc" id="L39">        assertAll(</span>
+<span class="nc" id="L40">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L41">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L42">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L44">    }</span>
+
+    @Test
+    void testClosedDeposit() {
+<span class="nc" id="L48">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L50">        boolean result = account.deposit(25);</span>
+
+<span class="nc" id="L52">        assertAll(</span>
+<span class="nc" id="L53">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L54">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L55">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L57">    }</span>
+
+    @Test
+    void testZeroDeposit() {
+<span class="nc" id="L61">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L63">        boolean result = account.deposit(0);</span>
+
+<span class="nc" id="L65">        assertAll(</span>
+<span class="nc" id="L66">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L67">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L68">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L70">    }</span>
+
+    @Test
+    void testUnverifiedWithdraw() {
+<span class="nc" id="L74">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L76">        boolean result = account.withdraw(25);</span>
+
+<span class="nc" id="L78">        assertAll(</span>
+<span class="nc" id="L79">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L80">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L81">                () -&gt; assertEquals(&quot;Unverified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L83">    }</span>
+
+    @Test
+    void testVerifiedWithdraw() {
+<span class="nc" id="L87">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L89">        boolean result = account.withdraw(25);</span>
+
+<span class="nc" id="L91">        assertAll(</span>
+<span class="nc" id="L92">                () -&gt; assertTrue(result),</span>
+<span class="nc" id="L93">                () -&gt; assertEquals(75, account.getBalance()),</span>
+<span class="nc" id="L94">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L96">    }</span>
+
+    @Test
+    void testSuspendedWithdraw() {
+<span class="nc" id="L100">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L102">        boolean result = account.withdraw(25);</span>
+
+<span class="nc" id="L104">        assertAll(</span>
+<span class="nc" id="L105">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L106">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L107">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L109">    }</span>
+
+    @Test
+    void testClosedWithdraw() {
+<span class="nc" id="L113">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L115">        boolean result = account.withdraw(25);</span>
+
+<span class="nc" id="L117">        assertAll(</span>
+<span class="nc" id="L118">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L119">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L120">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L122">    }</span>
+
+    @Test
+    void testZeroWithdraw() {
+<span class="nc" id="L126">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L128">        boolean result = account.withdraw(0);</span>
+
+<span class="nc" id="L130">        assertAll(</span>
+<span class="nc" id="L131">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L132">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L133">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L135">    }</span>
+
+    @Test
+    void testInsufficientBalanceWithdraw() {
+<span class="nc" id="L139">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L141">        boolean result = account.withdraw(125);</span>
+
+<span class="nc" id="L143">        assertAll(</span>
+<span class="nc" id="L144">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L145">                () -&gt; assertEquals(100, account.getBalance()),</span>
+<span class="nc" id="L146">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus())</span>
+        );
+<span class="nc" id="L148">    }</span>
+
+    @Test
+    void testUnverifiedTransfer() {
+<span class="nc" id="L152">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+<span class="nc" id="L153">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L155">        boolean result = source.transfer(target, 25, 1000);</span>
+
+<span class="nc" id="L157">        assertAll(</span>
+<span class="nc" id="L158">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L159">                () -&gt; assertEquals(100, source.getBalance()),</span>
+<span class="nc" id="L160">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L161">                () -&gt; assertEquals(&quot;Unverified&quot;, source.getStatus()),</span>
+<span class="nc" id="L162">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L164">    }</span>
+
+    @Test
+    void testVerifiedTransfer() {
+<span class="nc" id="L168">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L169">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L171">        boolean result = source.transfer(target, 25, 1000);</span>
+
+<span class="nc" id="L173">        assertAll(</span>
+<span class="nc" id="L174">                () -&gt; assertTrue(result),</span>
+<span class="nc" id="L175">                () -&gt; assertEquals(75, source.getBalance()),</span>
+<span class="nc" id="L176">                () -&gt; assertEquals(125, target.getBalance()),</span>
+<span class="nc" id="L177">                () -&gt; assertEquals(&quot;Verified&quot;, source.getStatus()),</span>
+<span class="nc" id="L178">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L180">    }</span>
+
+    @Test
+    void testSuspendedTransfer() {
+<span class="nc" id="L184">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+<span class="nc" id="L185">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L187">        boolean result = source.transfer(target, 25, 1000);</span>
+
+<span class="nc" id="L189">        assertAll(</span>
+<span class="nc" id="L190">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L191">                () -&gt; assertEquals(100, source.getBalance()),</span>
+<span class="nc" id="L192">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L193">                () -&gt; assertEquals(&quot;Suspended&quot;, source.getStatus()),</span>
+<span class="nc" id="L194">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L196">    }</span>
+
+    @Test
+    void testClosedTransfer() {
+<span class="nc" id="L200">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+<span class="nc" id="L201">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L203">        boolean result = source.transfer(target, 25, 1000);</span>
+
+<span class="nc" id="L205">        assertAll(</span>
+<span class="nc" id="L206">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L207">                () -&gt; assertEquals(100, source.getBalance()),</span>
+<span class="nc" id="L208">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L209">                () -&gt; assertEquals(&quot;Closed&quot;, source.getStatus()),</span>
+<span class="nc" id="L210">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L212">    }</span>
+
+    @Test
+    void testZeroTransfer() {
+<span class="nc" id="L216">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L217">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L219">        boolean result = source.transfer(target, 0, 1000);</span>
+
+<span class="nc" id="L221">        assertAll(</span>
+<span class="nc" id="L222">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L223">                () -&gt; assertEquals(100, source.getBalance()),</span>
+<span class="nc" id="L224">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L225">                () -&gt; assertEquals(&quot;Verified&quot;, source.getStatus()),</span>
+<span class="nc" id="L226">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L228">    }</span>
+
+    @Test
+    void testInsufficientBalanceTransfer() {
+<span class="nc" id="L232">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L233">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L235">        boolean result = source.transfer(target, 125, 1000);</span>
+
+<span class="nc" id="L237">        assertAll(</span>
+<span class="nc" id="L238">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L239">                () -&gt; assertEquals(100, source.getBalance()),</span>
+<span class="nc" id="L240">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L241">                () -&gt; assertEquals(&quot;Verified&quot;, source.getStatus()),</span>
+<span class="nc" id="L242">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L244">    }</span>
+
+    @Test
+    void testTransferLimit() {
+<span class="nc" id="L248">        Account source = new Account(&quot;ACC-1001&quot;, 2000, &quot;Verified&quot;);</span>
+<span class="nc" id="L249">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L251">        boolean result = source.transfer(target, 1001, 1000);</span>
+
+<span class="nc" id="L253">        assertAll(</span>
+<span class="nc" id="L254">                () -&gt; assertFalse(result),</span>
+<span class="nc" id="L255">                () -&gt; assertEquals(2000, source.getBalance()),</span>
+<span class="nc" id="L256">                () -&gt; assertEquals(100, target.getBalance()),</span>
+<span class="nc" id="L257">                () -&gt; assertEquals(&quot;Verified&quot;, source.getStatus()),</span>
+<span class="nc" id="L258">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L260">    }</span>
+
+    @Test
+    void testDailyTransferLimit() {
+<span class="nc" id="L264">        Account source = new Account(&quot;ACC-1001&quot;, 1900, &quot;Verified&quot;);</span>
+<span class="nc" id="L265">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L267">        AccountService service = new AccountService();</span>
+
+<span class="nc" id="L269">        service.addAccount(source);</span>
+<span class="nc" id="L270">        service.addAccount(target);</span>
+
+<span class="nc" id="L272">        ClientController controller = new ClientController(service);</span>
+
+<span class="nc" id="L274">        String firstTransfer =</span>
+<span class="nc" id="L275">                controller.handleTransfer(&quot;ACC-1001&quot;, &quot;ACC-1002&quot;, 900);</span>
+
+<span class="nc" id="L277">        assertAll(</span>
+<span class="nc" id="L278">                () -&gt; assertEquals(&quot;Transfer successful&quot;, firstTransfer),</span>
+<span class="nc" id="L279">                () -&gt; assertEquals(1000, source.getBalance()),</span>
+<span class="nc" id="L280">                () -&gt; assertEquals(1000, target.getBalance())</span>
+        );
+
+<span class="nc" id="L283">        String secondTransfer =</span>
+<span class="nc" id="L284">                controller.handleTransfer(&quot;ACC-1001&quot;, &quot;ACC-1002&quot;, 200);</span>
+
+<span class="nc" id="L286">        assertAll(</span>
+<span class="nc" id="L287">                () -&gt; assertTrue(secondTransfer.startsWith(&quot;Transfer failed&quot;)),</span>
+<span class="nc" id="L288">                () -&gt; assertEquals(1000, source.getBalance()),</span>
+<span class="nc" id="L289">                () -&gt; assertEquals(1000, target.getBalance()),</span>
+<span class="nc" id="L290">                () -&gt; assertEquals(&quot;Verified&quot;, source.getStatus()),</span>
+<span class="nc" id="L291">                () -&gt; assertEquals(&quot;Verified&quot;, target.getStatus())</span>
+        );
+<span class="nc" id="L293">    }</span>
+
+    @Test
+    void testAdminVerify() {
+<span class="nc" id="L297">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L299">        account.updateStatus(&quot;Verify&quot;);</span>
+
+<span class="nc" id="L301">        assertAll(</span>
+<span class="nc" id="L302">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus()),</span>
+<span class="nc" id="L303">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L305">    }</span>
+
+    @Test
+    void testAdminReject() {
+<span class="nc" id="L309">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L311">        account.updateStatus(&quot;AdminReject&quot;);</span>
+
+<span class="nc" id="L313">        assertAll(</span>
+<span class="nc" id="L314">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L315">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L317">    }</span>
+
+    @Test
+    void testViolation() {
+<span class="nc" id="L321">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L323">        account.updateStatus(&quot;Violation&quot;);</span>
+
+<span class="nc" id="L325">        assertAll(</span>
+<span class="nc" id="L326">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus()),</span>
+<span class="nc" id="L327">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L329">    }</span>
+
+    @Test
+    void testVerifiedAdminClose() {
+<span class="nc" id="L333">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L335">        account.updateStatus(&quot;AdminAction&quot;);</span>
+
+<span class="nc" id="L337">        assertAll(</span>
+<span class="nc" id="L338">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L339">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L341">    }</span>
+
+    @Test
+    void testAppeal() {
+<span class="nc" id="L345">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L347">        account.updateStatus(&quot;Appeal&quot;);</span>
+
+<span class="nc" id="L349">        assertAll(</span>
+<span class="nc" id="L350">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus()),</span>
+<span class="nc" id="L351">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L353">    }</span>
+
+    @Test
+    void testSuspendedAdminClose() {
+<span class="nc" id="L357">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L359">        account.updateStatus(&quot;AdminAction&quot;);</span>
+
+<span class="nc" id="L361">        assertAll(</span>
+<span class="nc" id="L362">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L363">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L365">    }</span>
+
+    @Test
+    void testUnverifiedViolation() {
+<span class="nc" id="L369">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L371">        account.updateStatus(&quot;Violation&quot;);</span>
+
+<span class="nc" id="L373">        assertAll(</span>
+<span class="nc" id="L374">                () -&gt; assertEquals(&quot;Unverified&quot;, account.getStatus()),</span>
+<span class="nc" id="L375">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L377">    }</span>
+
+    @Test
+    void testUnverifiedAppeal() {
+<span class="nc" id="L381">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L383">        account.updateStatus(&quot;Appeal&quot;);</span>
+
+<span class="nc" id="L385">        assertAll(</span>
+<span class="nc" id="L386">                () -&gt; assertEquals(&quot;Unverified&quot;, account.getStatus()),</span>
+<span class="nc" id="L387">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L389">    }</span>
+
+    @Test
+    void testUnverifiedAdminClose() {
+<span class="nc" id="L393">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L395">        account.updateStatus(&quot;AdminAction&quot;);</span>
+
+<span class="nc" id="L397">        assertAll(</span>
+<span class="nc" id="L398">                () -&gt; assertEquals(&quot;Unverified&quot;, account.getStatus()),</span>
+<span class="nc" id="L399">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L401">    }</span>
+
+    @Test
+    void testVerifiedAdminVerify() {
+<span class="nc" id="L405">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L407">        account.updateStatus(&quot;Verify&quot;);</span>
+
+<span class="nc" id="L409">        assertAll(</span>
+<span class="nc" id="L410">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus()),</span>
+<span class="nc" id="L411">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L413">    }</span>
+
+    @Test
+    void testVerifiedAdminReject() {
+<span class="nc" id="L417">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L419">        account.updateStatus(&quot;AdminReject&quot;);</span>
+
+<span class="nc" id="L421">        assertAll(</span>
+<span class="nc" id="L422">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus()),</span>
+<span class="nc" id="L423">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L425">    }</span>
+
+    @Test
+    void testVerifiedAppeal() {
+<span class="nc" id="L429">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L431">        account.updateStatus(&quot;Appeal&quot;);</span>
+
+<span class="nc" id="L433">        assertAll(</span>
+<span class="nc" id="L434">                () -&gt; assertEquals(&quot;Verified&quot;, account.getStatus()),</span>
+<span class="nc" id="L435">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L437">    }</span>
+
+    @Test
+    void testSuspendedAdminVerify() {
+<span class="nc" id="L441">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L443">        account.updateStatus(&quot;Verify&quot;);</span>
+
+<span class="nc" id="L445">        assertAll(</span>
+<span class="nc" id="L446">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus()),</span>
+<span class="nc" id="L447">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L449">    }</span>
+
+    @Test
+    void testSuspendedAdminReject() {
+<span class="nc" id="L453">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L455">        account.updateStatus(&quot;AdminReject&quot;);</span>
+
+<span class="nc" id="L457">        assertAll(</span>
+<span class="nc" id="L458">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus()),</span>
+<span class="nc" id="L459">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L461">    }</span>
+
+    @Test
+    void testSuspendedViolation() {
+<span class="nc" id="L465">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L467">        account.updateStatus(&quot;Violation&quot;);</span>
+
+<span class="nc" id="L469">        assertAll(</span>
+<span class="nc" id="L470">                () -&gt; assertEquals(&quot;Suspended&quot;, account.getStatus()),</span>
+<span class="nc" id="L471">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L473">    }</span>
+
+    @Test
+    void testClosedAdminVerify() {
+<span class="nc" id="L477">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L479">        account.updateStatus(&quot;Verify&quot;);</span>
+
+<span class="nc" id="L481">        assertAll(</span>
+<span class="nc" id="L482">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L483">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L485">    }</span>
+
+    @Test
+    void testClosedAdminReject() {
+<span class="nc" id="L489">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L491">        account.updateStatus(&quot;AdminReject&quot;);</span>
+
+<span class="nc" id="L493">        assertAll(</span>
+<span class="nc" id="L494">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L495">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L497">    }</span>
+
+    @Test
+    void testClosedViolation() {
+<span class="nc" id="L501">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L503">        account.updateStatus(&quot;Violation&quot;);</span>
+
+<span class="nc" id="L505">        assertAll(</span>
+<span class="nc" id="L506">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L507">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L509">    }</span>
+
+    @Test
+    void testClosedAppeal() {
+<span class="nc" id="L513">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L515">        account.updateStatus(&quot;Appeal&quot;);</span>
+
+<span class="nc" id="L517">        assertAll(</span>
+<span class="nc" id="L518">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L519">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L521">    }</span>
+
+    @Test
+    void testClosedAdminClose() {
+<span class="nc" id="L525">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L527">        account.updateStatus(&quot;AdminAction&quot;);</span>
+
+<span class="nc" id="L529">        assertAll(</span>
+<span class="nc" id="L530">                () -&gt; assertEquals(&quot;Closed&quot;, account.getStatus()),</span>
+<span class="nc" id="L531">                () -&gt; assertEquals(100, account.getBalance())</span>
+        );
+<span class="nc" id="L533">    }</span>
+
+    @Test
+    void testTransferToUnverified() {
+<span class="nc" id="L537">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L538">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Unverified&quot;);</span>
+
+<span class="nc" id="L540">        assertFalse(source.transfer(target, 25, 1000));</span>
+<span class="nc" id="L541">        assertEquals(100, source.getBalance());</span>
+<span class="nc" id="L542">        assertEquals(100, target.getBalance());</span>
+<span class="nc" id="L543">    }</span>
+
+    @Test
+    void testTransferToSuspended() {
+<span class="nc" id="L547">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L548">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Suspended&quot;);</span>
+
+<span class="nc" id="L550">        assertFalse(source.transfer(target, 25, 1000));</span>
+<span class="nc" id="L551">        assertEquals(100, source.getBalance());</span>
+<span class="nc" id="L552">        assertEquals(100, target.getBalance());</span>
+<span class="nc" id="L553">    }</span>
+
+    @Test
+    void testTransferToClosed() {
+<span class="nc" id="L557">        Account source = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+<span class="nc" id="L558">        Account target = new Account(&quot;ACC-1002&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L560">        assertFalse(source.transfer(target, 25, 1000));</span>
+<span class="nc" id="L561">        assertEquals(100, source.getBalance());</span>
+<span class="nc" id="L562">        assertEquals(100, target.getBalance());</span>
+<span class="nc" id="L563">    }</span>
+
+    @Test
+    void testClosedSetStatus() {
+<span class="nc" id="L567">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Closed&quot;);</span>
+
+<span class="nc" id="L569">        account.setStatus(&quot;Verified&quot;);</span>
+
+<span class="nc" id="L571">        assertEquals(&quot;Closed&quot;, account.getStatus());</span>
+<span class="nc" id="L572">    }</span>
+
+    @Test
+    void testWithdrawalAfterTransitions() {
+<span class="nc" id="L576">        Account account = new Account(&quot;ACC-1001&quot;, 100, &quot;Verified&quot;);</span>
+
+<span class="nc" id="L578">        assertTrue(account.withdraw(25));</span>
+<span class="nc" id="L579">        assertEquals(75, account.getBalance());</span>
+
+<span class="nc" id="L581">        account.updateStatus(&quot;Violation&quot;);</span>
+
+<span class="nc" id="L583">        assertEquals(&quot;Suspended&quot;, account.getStatus());</span>
+<span class="nc" id="L584">        assertFalse(account.withdraw(25));</span>
+<span class="nc" id="L585">        assertEquals(75, account.getBalance());</span>
+
+<span class="nc" id="L587">        account.updateStatus(&quot;Appeal&quot;);</span>
+
+<span class="nc" id="L589">        assertEquals(&quot;Verified&quot;, account.getStatus());</span>
+<span class="nc" id="L590">        assertTrue(account.withdraw(25));</span>
+<span class="nc" id="L591">        assertEquals(50, account.getBalance());</span>
+
+<span class="nc" id="L593">        account.updateStatus(&quot;AdminAction&quot;);</span>
+
+<span class="nc" id="L595">        assertEquals(&quot;Closed&quot;, account.getStatus());</span>
+<span class="nc" id="L596">        assertFalse(account.withdraw(25));</span>
+<span class="nc" id="L597">        assertEquals(50, account.getBalance());</span>
+<span class="nc" id="L598">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
