@@ -32,8 +32,11 @@ public final class AmbBankingApp {
         append(form, AmbStyle.label("Login", 32, true, AmbStyle.INK), 4);
         append(form, AmbStyle.label("Enter your credentials to continue", 15, false, AmbStyle.MUTED), 20);
         JTextField number = new JTextField(assignedId);
+        number.setName("loginClientId");
         JPasswordField password = new JPasswordField();
+        password.setName("loginPassword");
         JComboBox<AmbDemoSession.Role> role = new JComboBox<>(AmbDemoSession.Role.values());
+        role.setName("loginRole");
         role.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
@@ -47,10 +50,13 @@ public final class AmbBankingApp {
         append(form, AmbStyle.field("Password / PIN", password, "4–8 letters or numbers"), 11);
         append(form, AmbStyle.field("Role", role, null), 16);
         JButton login = AmbStyle.button("Login", AmbStyle.BLUE, AmbStyle.WHITE);
+        login.setName("loginButton");
         JButton register = AmbStyle.button("Create Account", AmbStyle.PALE_BLUE, AmbStyle.BLUE);
+        register.setName("registerButton");
         register.addActionListener(event -> showRegistration());
         append(form, formButtons(login, register), 9);
         JLabel error = AmbStyle.label(" ", 13, false, AmbStyle.RED);
+        error.setName("loginError");
         append(form, error, 0);
 
         login.addActionListener(event -> {
@@ -85,20 +91,27 @@ public final class AmbBankingApp {
         append(form, AmbStyle.label("Create Account", 32, true, AmbStyle.INK), 4);
         append(form, AmbStyle.label("Register a client account for the demo.", 15, false, AmbStyle.MUTED), 20);
         JTextField name = new JTextField();
+        name.setName("regName");
         String nextId = session.nextClientId();
         JTextField id = new JTextField(nextId == null ? "No IDs available" : nextId);
+        id.setName("regClientId");
         id.setEditable(false);
         JPasswordField pin = new JPasswordField();
+        pin.setName("regPin");
         JPasswordField confirmation = new JPasswordField();
+        confirmation.setName("regConfirmPin");
         append(form, AmbStyle.field("Full Name", name, null), 11);
         append(form, AmbStyle.field("Client ID", id, "Assigned automatically"), 11);
         append(form, AmbStyle.field("PIN", pin, "Exactly four digits"), 11);
         append(form, AmbStyle.field("Confirm PIN", confirmation, null), 16);
         JButton create = AmbStyle.button("Create Account", AmbStyle.BLUE, AmbStyle.WHITE);
+        create.setName("regCreateButton");
         JButton back = AmbStyle.button("Back to Login", AmbStyle.PALE_BLUE, AmbStyle.BLUE);
+        back.setName("regBackButton");
         create.setEnabled(nextId != null);
         append(form, formButtons(create, back), 9);
         JLabel message = AmbStyle.label(" ", 13, false, AmbStyle.RED);
+        message.setName("regMessage");
         append(form, message, 0);
 
         back.addActionListener(event -> showLogin());
@@ -176,6 +189,7 @@ public final class AmbBankingApp {
         balanceCard.setBorder(new EmptyBorder(15, 21, 16, 21));
         balanceCard.add(AmbStyle.label("Current balance", 14, true, AmbStyle.INK), BorderLayout.NORTH);
         JLabel balance = AmbStyle.label(AmbStyle.money(account.getBalance()), 37, true, AmbStyle.NAVY);
+        balance.setName("balanceLabel");
         balanceCard.add(balance, BorderLayout.CENTER);
         append(overview, balanceCard, 13);
 
@@ -183,15 +197,21 @@ public final class AmbBankingApp {
         JPanel inputs = new JPanel(new GridLayout(1, 2, 15, 0));
         inputs.setOpaque(false);
         JTextField amount = new JTextField();
+        amount.setName("txAmount");
         JTextField target = new JTextField();
+        target.setName("txTarget");
         inputs.add(AmbStyle.field("Amount (USD)", amount, "Example: 50.00"));
         inputs.add(AmbStyle.field("Target account for transfer", target, "Example: ACC-1002"));
         transactionCard.add(inputs, BorderLayout.NORTH);
 
         JButton deposit = AmbStyle.button("Deposit", AmbStyle.PALE_GREEN, AmbStyle.GREEN);
+        deposit.setName("depositButton");
         JButton withdraw = AmbStyle.button("Withdraw", AmbStyle.PALE_BLUE, AmbStyle.BLUE);
+        withdraw.setName("withdrawButton");
         JButton transfer = AmbStyle.button("Transfer", new Color(0xEAE6FF), new Color(0x4B3297));
+        transfer.setName("transferButton");
         JButton statement = AmbStyle.button("View Statement", AmbStyle.CANVAS, AmbStyle.INK);
+        statement.setName("statementButton");
         boolean verified = account.getStatus().equals("Verified");
         deposit.setEnabled(verified);
         withdraw.setEnabled(verified);
@@ -294,6 +314,7 @@ public final class AmbBankingApp {
         append(overview, heading("Admin Dashboard", "Client account management"), 15);
 
         JTable table = new JTable(new AccountsTableModel());
+        table.setName("accountsTable");
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setRowHeight(37);
         table.setFillsViewportHeight(true);
@@ -432,6 +453,7 @@ public final class AmbBankingApp {
     private void addAdminButton(JPanel buttons, JTable table, Runnable refreshDetails,
                                 AmbDemoSession.AdminAction action, Color background, Color color) {
         JButton button = AmbStyle.button(action.label, background, color);
+        button.setName(action.name().toLowerCase() + "Button");
         button.setEnabled(false);
         table.getSelectionModel().addListSelectionListener(event -> refreshAdminButton(button, table, action));
         table.getModel().addTableModelListener(event -> refreshAdminButton(button, table, action));
@@ -511,6 +533,7 @@ public final class AmbBankingApp {
         current.setBorder(new EmptyBorder(11, 0, 0, 0));
         navigation.add(current);
         JButton logout = AmbStyle.button("Logout", new Color(0x19456C), AmbStyle.WHITE);
+        logout.setName("logoutButton");
         logout.addActionListener(event -> showLogin());
         navigation.add(logout);
         bar.add(navigation, BorderLayout.EAST);

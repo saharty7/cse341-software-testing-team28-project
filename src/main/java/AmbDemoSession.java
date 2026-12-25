@@ -146,7 +146,7 @@ final class AmbDemoSession {
         if (nextAccountNumber == ADMIN_NUMBER) {
             nextAccountNumber++;
         }
-        audit.addFirst(new Entry(id + " · Account registered · Unverified", true));
+        audit.add(0, new Entry(id + " · Account registered · Unverified", true));
         remember(before);
         return client;
     }
@@ -249,7 +249,7 @@ final class AmbDemoSession {
     }
 
     private void recordTransaction(Client client, String detail) {
-        client.entries().addFirst(new Entry(detail + " · Balance " + AmbStyle.money(client.account().getBalance()), true));
+        client.entries().add(0, new Entry(detail + " · Balance " + AmbStyle.money(client.account().getBalance()), true));
     }
 
     void apply(Client client, AdminAction action) {
@@ -263,7 +263,7 @@ final class AmbDemoSession {
         String after = account.getStatus();
         boolean success = action.expectedStatus.equals(after);
         String description = success ? previousStatus + " → " + after : "account remains " + after;
-        audit.addFirst(new Entry(account.getAccountNumber() + " · " + action.label + " · " + description, success));
+        audit.add(0, new Entry(account.getAccountNumber() + " · " + action.label + " · " + description, success));
         if (!previousStatus.equals(after)) {
             remember(before);
         }
