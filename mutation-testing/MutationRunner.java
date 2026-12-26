@@ -4,25 +4,6 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
 
-/**
- * Mutation Testing runner (Tasks 2, 3 and 4) - pure Java, no extra libraries.
- *
- * What it does:
- *   1. Runs your JUnit suite on the ORIGINAL Account.java (must pass 100%).
- *   2. For each mutant: applies ONE small change to Account.java, runs the suite, restores the file.
- *   3. Classifies each mutant (Killed / Survived / Equivalent) and computes the mutation score.
- *   4. Writes mutation_report.md (all tables for the report) and saves each mutated file in /mutants.
- *
- * Usage (from the folder that contains mutation-testing/):
- *   java mutation-testing/MutationRunner.java <path/to/Account.java> [projectDir] [test command...]
- *
- * Examples:
- *   java mutation-testing/MutationRunner.java src/main/java/banking/Account.java
- *   java mutation-testing/MutationRunner.java src/main/java/banking/Account.java . gradlew test
- *
- * Default test command: mvn -q test -Dtest=AccountMutationTest
- * (only YOUR test class is run, so failing tests of other teammates do not affect the mutation score)
- */
 public class MutationRunner {
 
     /** One mutant definition. */
