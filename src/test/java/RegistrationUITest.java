@@ -75,4 +75,3 @@ public class RegistrationUITest {
         assertEquals("PIN and confirmation must match.", window.label("regMessage").target().getText());
     }
 }
-    
