@@ -15,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+// UI tests for the client and admin dashboards (black-box, driven through the real Swing GUI).
+// Technique used by each test is noted above it:
+//   STATE      = State-based testing (status label and button availability per account state)
+//   FUNCTIONAL = Functional check of a user action (valid-input equivalence class)
 public class DashboardUITest {
 
     private Robot robot;
@@ -55,42 +59,51 @@ public class DashboardUITest {
         window.button("loginButton").click();
     }
 
+    // STATE: Verified account shows the "Verified" label and all actions are available
     @Test
     public void verifiedClientHasTransactionButtonsEnabled() {
         loginAsClient("ACC-1001", "1001");
+        assertEquals("Verified", window.label("statusLabel").target().getText());
         assertTrue(window.button("depositButton").target().isEnabled());
         assertTrue(window.button("withdrawButton").target().isEnabled());
         assertTrue(window.button("transferButton").target().isEnabled());
         assertTrue(window.button("statementButton").target().isEnabled());
     }
 
+    // STATE: Unverified account shows "Unverified"; transactions disabled, statement view-only
     @Test
     public void unverifiedClientHasTransactionButtonsDisabled() {
         loginAsClient("ACC-1002", "1002");
+        assertEquals("Unverified", window.label("statusLabel").target().getText());
         assertFalse(window.button("depositButton").target().isEnabled());
         assertFalse(window.button("withdrawButton").target().isEnabled());
         assertFalse(window.button("transferButton").target().isEnabled());
         assertTrue(window.button("statementButton").target().isEnabled());
     }
 
+    // STATE: Suspended account shows "Suspended"; transactions disabled, statement view-only
     @Test
     public void suspendedClientHasTransactionButtonsDisabled() {
         loginAsClient("ACC-1003", "1003");
+        assertEquals("Suspended", window.label("statusLabel").target().getText());
         assertFalse(window.button("depositButton").target().isEnabled());
         assertFalse(window.button("withdrawButton").target().isEnabled());
         assertFalse(window.button("transferButton").target().isEnabled());
         assertTrue(window.button("statementButton").target().isEnabled());
     }
 
+    // STATE: Closed account shows "Closed"; every action is disabled
     @Test
     public void closedClientHasEverythingDisabled() {
         loginAsClient("ACC-1004", "1004");
+        assertEquals("Closed", window.label("statusLabel").target().getText());
         assertFalse(window.button("depositButton").target().isEnabled());
         assertFalse(window.button("withdrawButton").target().isEnabled());
         assertFalse(window.button("transferButton").target().isEnabled());
         assertFalse(window.button("statementButton").target().isEnabled());
     }
 
+    // FUNCTIONAL: a valid deposit (valid-input class) updates the displayed balance
     @Test
     public void depositUpdatesBalance() {
         loginAsClient("ACC-1001", "1001");
@@ -101,6 +114,7 @@ public class DashboardUITest {
         assertNotEquals(before, after);
     }
 
+    // FUNCTIONAL: admin login shows the accounts table with all accounts
     @Test
     public void adminLoginShowsAccountsTable() {
         loginAsAdmin();

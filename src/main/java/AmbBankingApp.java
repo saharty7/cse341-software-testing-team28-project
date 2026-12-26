@@ -178,6 +178,7 @@ public final class AmbBankingApp {
         JPanel overview = AmbStyle.stack();
         JLabel badge = AmbStyle.statusBadge();
         AmbStyle.status(badge, account.getStatus());
+        badge.setName("statusLabel");
         JPanel heading = heading(client.owner(), "Account " + account.getAccountNumber());
         JPanel status = new JPanel(new GridBagLayout());
         status.setOpaque(false);

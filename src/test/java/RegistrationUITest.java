@@ -12,11 +12,15 @@ import javax.swing.JFrame;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// UI tests for the registration screen (black-box, driven through the real Swing GUI).
+// Technique: EP = Equivalence Partitioning. Each test takes one representative of an
+// invalid input class and checks the exact error message shown to the user.
 public class RegistrationUITest {
 
     private Robot robot;
     private FrameFixture window;
 
+    // Launch the real application, find its window by title, and open the registration screen
     @BeforeEach
     public void setUp() {
         robot = BasicRobot.robotWithNewAwtHierarchy();
@@ -34,12 +38,14 @@ public class RegistrationUITest {
         window.button("registerButton").click();
     }
 
+    // Close the window so each test starts from a fresh application
     @AfterEach
     public void tearDown() {
         window.cleanUp();
         robot.cleanUp();
     }
 
+    // EP: invalid name class (empty full name)
     @Test
     public void emptyNameShowsError() {
         window.textBox("regName").setText("");
@@ -49,6 +55,7 @@ public class RegistrationUITest {
         assertEquals("Enter your full name.", window.label("regMessage").target().getText());
     }
 
+    // EP: invalid PIN class (not exactly four digits)
     @Test
     public void invalidPinFormatShowsError() {
         window.textBox("regName").setText("Test User");
@@ -58,6 +65,7 @@ public class RegistrationUITest {
         assertEquals("Enter a PIN with exactly four digits.", window.label("regMessage").target().getText());
     }
 
+    // EP: invalid confirmation class (PIN and confirmation do not match)
     @Test
     public void mismatchedPinConfirmationShowsError() {
         window.textBox("regName").setText("Test User");
@@ -67,3 +75,4 @@ public class RegistrationUITest {
         assertEquals("PIN and confirmation must match.", window.label("regMessage").target().getText());
     }
 }
+    

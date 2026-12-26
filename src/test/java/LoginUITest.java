@@ -12,11 +12,15 @@ import javax.swing.JFrame;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+// UI tests for the login screen (black-box, driven through the real Swing GUI).
+// Technique: EP = Equivalence Partitioning. Each test takes one representative of an
+// invalid input class and checks the exact error message shown to the user.
 public class LoginUITest {
 
     private Robot robot;
     private FrameFixture window;
 
+    // Launch the real application and find its window by title
     @BeforeEach
     public void setUp() {
         robot = BasicRobot.robotWithNewAwtHierarchy();
@@ -32,12 +36,14 @@ public class LoginUITest {
         }).withTimeout(10000).using(robot);
     }
 
+    // Close the window so each test starts from a fresh application
     @AfterEach
     public void tearDown() {
         window.cleanUp();
         robot.cleanUp();
     }
 
+    // EP: invalid Client ID class (does not match ACC- followed by four digits)
     @Test
     public void invalidClientIdFormatShowsError() {
         window.textBox("loginClientId").setText("ACC-1");
@@ -47,6 +53,7 @@ public class LoginUITest {
         assertEquals("Use ACC- followed by four digits.", window.label("loginError").target().getText());
     }
 
+    // EP: invalid password class (shorter than 4 characters)
     @Test
     public void invalidPasswordFormatShowsError() {
         window.textBox("loginClientId").setText("ACC-1001");
@@ -56,6 +63,7 @@ public class LoginUITest {
         assertEquals("Enter 4\u20138 letters or numbers.", window.label("loginError").target().getText());
     }
 
+    // EP: missing role class (no role selected)
     @Test
     public void noRoleSelectedShowsError() {
         window.textBox("loginClientId").setText("ACC-1001");
