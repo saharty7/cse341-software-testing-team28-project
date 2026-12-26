@@ -6,7 +6,7 @@ import java.util.regex.*;
 
 public class MutationRunner {
 
-    /** One mutant definition. */
+    
     record Mutant(String id, String target, String original, String mutated, int occurrence,
                   String defect, String detectingInput, boolean expectedEquivalent, String equivalentReason) {}
 
